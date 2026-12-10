@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Order the three-qubit basis with the first qubit most significant. For a three-qubit matrix $\\sigma$ write $p_{xyz}=\\sigma_{xyz,xyz}$ and $z=\\sigma_{000,111}$. Let $\\mathcal S_3$ be the convex hull of pure product projectors $|u_1\\otimes u_2\\otimes u_3\\rangle\\langle u_1\\otimes u_2\\otimes u_3|$ with unit vectors $u_j\\in\\mathbb C^2$. Then every $\\sigma\\in\\mathcal S_3$ satisfies $\\operatorname{Re}z\\le\\frac15\\left(\\frac{p_{001}}6+\\frac{3p_{110}}2\\right)+\\frac45\\left(\\frac{p_{000}}{12}+\\frac{p_{011}}{12}+\\frac{3p_{101}}4+\\frac{3p_{110}}4\\right)$.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\n/-- Computational-basis words of `n` qubits; coordinate `0` is the first qubit. -/\nabbrev QWord (n : ℕ) := Fin n → Fin 2\n\n/-- Pure product vector `u 0 ⊗ u 1 ⊗ ⋯ ⊗ u (n-1)`. -/\ndef productVec {n : ℕ} (u : Fin n → Fin 2 → ℂ) : QWord n → ℂ :=\n  fun i => ∏ k, u k (i k)\n\n/-- Rank-one projector `|ψ⟩⟨ψ|`. -/\ndef projOf {ι : Type} (ψ : ι → ℂ) : Matrix ι ι ℂ :=\n  Matrix.vecMulVec ψ (star ψ)\n\n/-- The note: `𝒮_n` is the convex hull of pure `n`-qubit product projectors. -/\ndef fullySep (n : ℕ) : Set (Matrix (QWord n) (QWord n) ℂ) :=\n  convexHull ℝ {σ | ∃ u : Fin n → Fin 2 → ℂ,\n    (∀ k, ∑ j, Complex.normSq (u k j) = 1) ∧ σ = projOf (productVec u)}\n\n/-- `p_{xyz} = σ_{xyz,xyz}` (real part). -/\nnoncomputable def pop (σ : Matrix (QWord 3) (QWord 3) ℂ) (x y z : Fin 2) : ℝ :=\n  (σ ![x, y, z] ![x, y, z]).re\n\n/-- Eq. (witness). -/\ndef wishpool_target_prop : Prop :=\n  ∀ σ ∈ fullySep 3,\n    (σ ![0, 0, 0] ![1, 1, 1]).re ≤\n      (1 / 5 : ℝ) * (pop σ 0 0 1 / 6 + 3 * pop σ 1 1 0 / 2) +\n      (4 / 5 : ℝ) * (pop σ 0 0 0 / 12 + pop σ 0 1 1 / 12 +\n        3 * pop σ 1 0 1 / 4 + 3 * pop σ 1 1 0 / 4)\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-da6f663151ed5b61837e0a1ec01742537dbff9f6",
+  "reading": {
+    "en": {
+      "contribution": "By linearity it suffices to check the inequality on pure product states. For these, positivity of the local $2\\times2$ density matrices bounds the off-diagonal products by geometric means of populations. A weighted AM–GM inequality then yields the stated linear bound. It is tight at $S(3/8,9/16,1/16)$.",
+      "credit": "Derived by Haobo Ma and Wenlin Zhang. Matrix-element separability inequalities of Gühne–Seevinck (Observation 4) and Chen–Han–Kye (Theorem 2.1) provide the general setting.",
+      "motivation": "A linear inequality that all fully separable states obey is an entanglement witness. This one controls the corner coherence of three-qubit X-shaped states in terms of their populations. It is the tool needed to compute the exact restricted minimum in the counterexample and to show non-full-separability of $\\eta$.",
+      "statement": "Order the three-qubit basis with the first qubit most significant. For a three-qubit matrix $\\sigma$ write $p_{xyz}=\\sigma_{xyz,xyz}$ and $z=\\sigma_{000,111}$. Let $\\mathcal S_3$ be the convex hull of pure product projectors $|u_1\\otimes u_2\\otimes u_3\\rangle\\langle u_1\\otimes u_2\\otimes u_3|$ with unit vectors $u_j\\in\\mathbb C^2$. Then every $\\sigma\\in\\mathcal S_3$ satisfies $\\operatorname{Re}z\\le\\frac15\\left(\\frac{p_{001}}6+\\frac{3p_{110}}2\\right)+\\frac45\\left(\\frac{p_{000}}{12}+\\frac{p_{011}}{12}+\\frac{3p_{101}}4+\\frac{3p_{110}}4\\right)$.",
+      "title": "A linear full-separability inequality for three qubits"
+    },
+    "zh": {
+      "contribution": "由线性性，只需在纯积态上验证。对纯积态，局部 $2\\times2$ 密度矩阵的半正定性把非对角元之积用布居的几何平均控制，再用加权算术–几何平均不等式得到所述线性界。该不等式在 $S(3/8,9/16,1/16)$ 处取等。",
+      "credit": "由 Haobo Ma 与 Wenlin Zhang 直接推导。Gühne–Seevinck（观察 4）与 Chen–Han–Kye（定理 2.1）的矩阵元可分性不等式提供了一般背景。",
+      "motivation": "所有完全可分态都满足的线性不等式就是一个纠缠见证。该不等式用布居控制三量子比特 X 形态的角相干，是计算反例中精确的受限最小值以及证明 $\\eta$ 非完全可分所需的工具。",
+      "statement": "将三量子比特基排序，第一个量子比特为最高位。对三量子比特矩阵 $\\sigma$，记 $p_{xyz}=\\sigma_{xyz,xyz}$，$z=\\sigma_{000,111}$。令 $\\mathcal S_3$ 为纯积态投影 $|u_1\\otimes u_2\\otimes u_3\\rangle\\langle u_1\\otimes u_2\\otimes u_3|$（$u_j\\in\\mathbb C^2$ 为单位向量）的凸包。则每个 $\\sigma\\in\\mathcal S_3$ 都满足 $\\operatorname{Re}z\\le\\frac15\\left(\\frac{p_{001}}6+\\frac{3p_{110}}2\\right)+\\frac45\\left(\\frac{p_{000}}{12}+\\frac{p_{011}}{12}+\\frac{3p_{101}}4+\\frac{3p_{110}}4\\right)$。",
+      "title": "三量子比特的线性完全可分性不等式"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-175727-765F-A-linear-full-separability-inequality-for-three-qubits",
+  "review_scope": {
+    "boundary_cases": "Holds for all of $\\mathcal S_3$ including product states and boundary points; equality attained by $S_*=S(3/8,9/16,1/16)$ (halfspace $h=0$).",
+    "correspondence": {
+      "conclusion": "$\\operatorname{Re}z\\le\\frac15(\\frac{p_{001}}6+\\frac{3p_{110}}2)+\\frac45(\\frac{p_{000}}{12}+\\frac{p_{011}}{12}+\\frac{3p_{101}}4+\\frac{3p_{110}}4)$.",
+      "correspondence": "With `pop σ x y z = Re σ_{xyz,xyz}` on `![x,y,z]` (first coordinate = first qubit) and left side Re σ_{000,111}, the statement is Eq. (witness) term by term: (1/5)(p001/6 + 3p110/2) + (4/5)(p000/12 + p011/12 + 3p101/4 + 3p110/4). I re-derived it: for a product, p001·p110 = ∏α_jβ_j, and the second bound's α1/6·(α2α3+β2β3)/2 and 3β1/2·(α2β3+β2α3)/2 terms give p000/12 + p011/12 and 3p101/4 + 3p110/4. Quantification over all of `fullySep 3` matches 'Every fully separable three-qubit state'; it is tight at S_* and violated by η, so it is nontrivial. Correctly labelled key_lemma.",
+      "definitions": "$p_{xyz}=\\sigma_{xyz,xyz}$, $z=\\sigma_{000,111}$; basis ordered with first qubit most significant. $\\mathcal S_3$: convex hull of pure three-qubit product projectors.",
+      "hypotheses": "$\\sigma\\in\\mathcal S_3$.",
+      "reviewer": "site-review-iWUNeP5IoM13RnO3O8Igv0cT1FeQDcqrcAAtfe_iTTQ",
+      "scope": "Original curated target direct-2fe38a54c9266489a57077e8 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "Order the three-qubit basis with the first qubit most significant. For a three-qubit matrix $\\sigma$ write $p_{xyz}=\\sigma_{xyz,xyz}$ and $z=\\sigma_{000,111}$. Let $\\mathcal S_3$ be the convex hull of pure product projectors $|u_1\\otimes u_2\\otimes u_3\\rangle\\langle u_1\\otimes u_2\\otimes u_3|$ with unit vectors $u_j\\in\\mathbb C^2$. Then every $\\sigma\\in\\mathcal S_3$ satisfies $\\operatorname{Re}z\\le\\frac15\\left(\\frac{p_{001}}6+\\frac{3p_{110}}2\\right)+\\frac45\\left(\\frac{p_{000}}{12}+\\frac{p_{011}}{12}+\\frac{3p_{101}}4+\\frac{3p_{110}}4\\right)$."
+    },
+    "dependencies": "Positivity of local $2\\times2$ density matrices; weighted AM–GM; linearity under convex mixtures.",
+    "domains": "$\\sigma\\in\\mathbb C^{8\\times8}$, $\\sigma\\in\\mathcal S_3$.",
+    "nonvacuity": "$\\mathcal S_3$ is nonempty (e.g. $|000\\rangle\\langle000|$); the inequality is tight at $S_*$ and is violated by $\\eta$ (Tr$(H\\eta)=1/512$), so it is a nontrivial entanglement witness.",
+    "preparer": "site-publication-da6f663151ed5b61837e0a1ec01742537dbff9f6",
+    "reviewer": "site-review-iWUNeP5IoM13RnO3O8Igv0cT1FeQDcqrcAAtfe_iTTQ",
+    "source_sha256": "bcf5318772e82fcf0cca8ac59aa8da4bcab5e71816252f5770073631a54b25b0",
+    "target_digest": "4a7c805288eda467ce0aada91a4fe26d390804e39a31552f39bb5d2cfb9c7ecd"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "quote_1: bytes 4391..4652 sha256 5e09455904a2505eca1f894b196a56a987bd8907bbf86157bfb229d924c7b352",
+    "path": "README.md",
+    "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.23904463\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.23904464\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 15768, \"sha256\": \"ae058574e3248138386a005ed0cdc912b938450bbe292da15000dce463670ec8\", \"url\": \"/api/v1/collected-papers/consiglio-apollaro-wiesniak-2022-xmems-css-shape/files/source?version=2\"}, \"work\": \"consiglio-apollaro-wiesniak-2022-xmems-css-shape\"}",
+    "revision": "da6f663151ed5b61837e0a1ec01742537dbff9f6",
+    "sha256": "bcf5318772e82fcf0cca8ac59aa8da4bcab5e71816252f5770073631a54b25b0"
+  },
+  "source_digest": "bcf5318772e82fcf0cca8ac59aa8da4bcab5e71816252f5770073631a54b25b0",
+  "sources": {
+    "README.md": {
+      "sha256": "bcf5318772e82fcf0cca8ac59aa8da4bcab5e71816252f5770073631a54b25b0"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- Computational-basis words of `n` qubits; coordinate `0` is the first qubit. -/\nabbrev QWord (n : ℕ) := Fin n → Fin 2\n\n/-- Pure product vector `u 0 ⊗ u 1 ⊗ ⋯ ⊗ u (n-1)`. -/\ndef productVec {n : ℕ} (u : Fin n → Fin 2 → ℂ) : QWord n → ℂ :=\n  fun i => ∏ k, u k (i k)\n\n/-- Rank-one projector `|ψ⟩⟨ψ|`. -/\ndef projOf {ι : Type} (ψ : ι → ℂ) : Matrix ι ι ℂ :=\n  Matrix.vecMulVec ψ (star ψ)\n\n/-- The note: `𝒮_n` is the convex hull of pure `n`-qubit product projectors. -/\ndef fullySep (n : ℕ) : Set (Matrix (QWord n) (QWord n) ℂ) :=\n  convexHull ℝ {σ | ∃ u : Fin n → Fin 2 → ℂ,\n    (∀ k, ∑ j, Complex.normSq (u k j) = 1) ∧ σ = projOf (productVec u)}\n\n/-- `p_{xyz} = σ_{xyz,xyz}` (real part). -/\nnoncomputable def pop (σ : Matrix (QWord 3) (QWord 3) ℂ) (x y z : Fin 2) : ℝ :=\n  (σ ![x, y, z] ![x, y, z]).re\n\n/-- Eq. (witness). -/\ndef wishpool_target_prop : Prop :=\n  ∀ σ ∈ fullySep 3,\n    (σ ![0, 0, 0] ![1, 1, 1]).re ≤\n      (1 / 5 : ℝ) * (pop σ 0 0 1 / 6 + 3 * pop σ 1 1 0 / 2) +\n      (4 / 5 : ℝ) * (pop σ 0 0 0 / 12 + pop σ 0 1 1 / 12 +\n        3 * pop σ 1 0 1 / 4 + 3 * pop σ 1 1 0 / 4)\n",
+    "state": "preparing",
+    "target_digest": "4a7c805288eda467ce0aada91a4fe26d390804e39a31552f39bb5d2cfb9c7ecd"
+  },
+  "target_id": "proposition"
+}
